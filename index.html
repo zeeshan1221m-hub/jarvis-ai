@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -101,7 +100,12 @@ const input=document.getElementById("commandInput");
 const statusEl=document.getElementById("status");
 const mode=document.getElementById("mode");
 
-let history=JSON.parse(localStorage.getItem("jarvisHistory")||"[]");
+let history=[];
+try {
+ history=JSON.parse(localStorage.getItem("jarvisHistory")||"[]");
+} catch(e) {
+ history=[];
+}
 
 function render(){
 log.textContent=history.map(x=>
@@ -135,7 +139,10 @@ mode:mode.value
 })
 });
 
-if(!response.ok)throw new Error("Server error");
+if(!response.ok){
+const details=await response.text();
+throw new Error("HTTP "+response.status+": "+details);
+}
 
 const data=await response.json();
 const reply=data.reply||"Sir, no response received.";
@@ -147,8 +154,9 @@ speak(reply);
 statusEl.textContent="SYSTEM ONLINE";
 
 }catch(error){
-const reply="Sir, connection problem! Please check the AI server.";
+const reply="Connection Error: "+error.message;
 history.push({role:"assistant",text:reply});
+localStorage.setItem("jarvisHistory",JSON.stringify(history));
 render();
 statusEl.textContent="CONNECTION ERROR";
 }
@@ -178,7 +186,9 @@ rec.onstart=()=>statusEl.textContent="LISTENING...";
 rec.onresult=e=>{
 respond(e.results[0][0].transcript);
 };
-rec.onerror=()=>statusEl.textContent="MIC ERROR";
+rec.onerror=e=>{
+statusEl.textContent="MIC ERROR: "+e.error;
+};
 rec.onend=()=>{
 if(statusEl.textContent==="LISTENING...")
 statusEl.textContent="SYSTEM ONLINE";
