@@ -29,6 +29,21 @@
     .hint{font-size:11px;color:#5b9eb1;line-height:1.5;margin-top:15px}
   </style>
 </head>
+  <script>
+function openApp(app) {
+  const apps = {
+    whatsapp: "whatsapp://",
+    youtube: "vnd.youtube://",
+    instagram: "instagram://",
+    chrome: "googlechrome://",
+    pubg: "pubgmobile://"
+  };
+
+  if (apps[app]) {
+    window.location.href = apps[app];
+  }
+}
+  </script>
 <body>
 <main>
   <h1>J.A.R.V.I.S</h1>
